@@ -1,0 +1,112 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-warning" (click)="openSeedDialog()">
+        <i class="fa-solid fa-dice me-1"></i>
+        Fill Random Data
+      </button>
+      <button class="btn btn-primary" (click)="openAddModal()">
+        <i class="fa-solid fa-plus me-1"></i>
+        Add Merchant
+      </button>
+    </div>
+  </div>
+
+  <div class="card mb-4 shadow-sm">
+    <div class="card-body py-3">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <input type="text" class="form-control" placeholder="Search by name..."
+                   [ngModel]="searchTerm" (ngModelChange)="onSearchChange($event)">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" [(ngModel)]="selectedCategory" (ngModelChange)="onCategoryChange()">
+            <option value="">All Categories</option>
+            @for (cat of categories; track cat) {
+              <option [value]="cat">{{ cat }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-3 text-end">
+          @if (pagedResult) {
+            <span class="text-secondary align-middle">{{ pagedResult.totalCount }} merchant(s) total</span>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <app-merchant-table
+      [pagedResult]="pagedResult"
+      [loading]="loading"
+      (edit)="openEditModal($event)"
+      (delete)="confirmDelete($event)"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)">
+    </app-merchant-table>
+  </div>
+</div>
+
+<app-merchant-form
+  [merchant]="editingMerchant"
+  [visible]="showModal"
+  [saving]="saving"
+  (save)="onSave($event)"
+  (close)="closeModal()">
+</app-merchant-form>
+
+@if (showDeleteConfirm && deletingMerchant) {
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Confirm Delete</h5>
+          <button type="button" class="btn-close" (click)="cancelDelete()"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">Are you sure you want to delete <strong>{{ deletingMerchant.name }}</strong>?</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="cancelDelete()">Cancel</button>
+          <button type="button" class="btn btn-danger btn-sm" (click)="executeDelete()">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+@if (showSeedDialog) {
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Fill Random Data</h5>
+          <button type="button" class="btn-close" (click)="closeSeedDialog()" [disabled]="seeding"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-secondary mb-3">Generate fake merchant records using Bogus.</p>
+          <label for="seedCount" class="form-label">Number of merchants:</label>
+          <input type="number" class="form-control" id="seedCount"
+                 [(ngModel)]="seedCount" min="1" max="1000" placeholder="50">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="closeSeedDialog()" [disabled]="seeding">Cancel</button>
+          <button type="button" class="btn btn-warning btn-sm" (click)="executeSeed()" [disabled]="seeding">
+            @if (seeding) {
+              <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+            }
+            Generate
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
